@@ -1,0 +1,397 @@
+{
+  "name": "Explain Google trending searches with Google News and AI, sent to Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Explain Google trending searches with Google News and AI, sent to Telegram\n\n@[youtube](jOgshmxVvWk)\n\n### How it works\n\nEvery hour, the workflow reads Google's trending searches for a country with the Google Trends Scraper on Apify. It keeps the trends that match your watch words (or the top new ones if you leave them empty), and skips anything already explained in the last 7 days. For each trend, it fetches the news articles of the last 24 hours with the Google News Scraper on Apify, asks an AI model to explain in two sentences why people are searching for it, and sends the explanation with up to three source links to Telegram.\n\n### Setup\n\n1. Create a free Apify account and copy your API token (Settings > API & Integrations).\n2. In both Apify nodes, create one **Header Auth** credential: name `Authorization`, value: the word Bearer, a space, then your Apify token.\n3. Add your OpenAI credential in **OpenAI Chat Model**, and your Telegram bot credential in **Send to Telegram**.\n4. Fill in **Settings**: country, watch words, number of trends per run, news region, language of the explanation and your Telegram chat ID.\n5. Run it once with **Execute workflow**, then activate it.\n\n### Customization\n\nSwap Telegram for Slack, Discord or email, use another chat model, or change the schedule. Leave the watch words empty to follow everything that trends in a country.",
+        "height": 820,
+        "width": 520
+      },
+      "id": "6c21fba6-dd61-47a5-bf09-cf0e65f7c25c",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Find new trends\n\nReads Google's trending searches every hour and keeps the new ones that match your watch words.",
+        "height": 380,
+        "width": 700,
+        "color": 7
+      },
+      "id": "04c77b28-a583-4221-84b6-f89ce4cbf9c2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Explain each trend\n\nGets the day's news articles about each trend and asks the AI model why people search for it.",
+        "height": 380,
+        "width": 700,
+        "color": 7
+      },
+      "id": "e44d03a7-f1d8-41ed-a5f2-8d61ea5e88e5",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Send\n\nOne Telegram message per trend, with the explanation and source links.",
+        "height": 380,
+        "width": 460,
+        "color": 7
+      },
+      "id": "29461e2c-657c-46df-8e23-56aa6bd4722f",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "5066b478-14c0-4922-b9fd-a08f4653a445",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a75ec5f-9d96-4df1-b9b7-cca60dc2b1a5",
+              "name": "country",
+              "value": "US",
+              "type": "string"
+            },
+            {
+              "id": "a0d00c20-ea80-4e1c-9dd4-d3585d1385aa",
+              "name": "hours",
+              "value": "4",
+              "type": "string"
+            },
+            {
+              "id": "4812c48c-fea9-4cf1-a608-5aa9b0e5344f",
+              "name": "watchWords",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "fbe83133-f9d7-4bc6-986f-b18df9ca40f4",
+              "name": "maxTrends",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "a2dc5e9f-d9d8-43e5-997d-bc271e1cad14",
+              "name": "newsRegion",
+              "value": "US:en",
+              "type": "string"
+            },
+            {
+              "id": "da935139-8df0-4b4f-9c07-bc6dd77da3cc",
+              "name": "language",
+              "value": "English",
+              "type": "string"
+            },
+            {
+              "id": "c66226d4-f137-451d-b6ce-47243d2c1441",
+              "name": "telegramChatId",
+              "value": "YOUR_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "18c07269-4583-441e-b92d-36697e6e12ba",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/data_xplorer~google-trends-fast-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mode: \"trending\", trendingSearchesCountry: $json.country, trendingSearchesTimeframe: String($json.hours), trendingSearchesMaxItems: 50 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "651252dd-c864-4699-86de-6fb865ac906b",
+      "name": "Get trending searches (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        60
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Picks the trends to explain: the ones matching a watch word, or the top new ones when no watch word is set.\n// A trend is explained once per week (memory kept by n8n for active workflows).\nconst s = $('Settings').first().json;\nconst watch = String(s.watchWords || '').split(',').map((w) => w.trim().toLowerCase()).filter(Boolean);\nconst esc = (w) => w.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst matches = (text, w) => new RegExp(`(^|[^\\\\p{L}\\\\p{N}])${esc(w)}($|[^\\\\p{L}\\\\p{N}])`, 'u').test(text);\n\nconst memory = $getWorkflowStaticData('global');\nmemory.sent = memory.sent || {};\nconst now = Date.now();\nfor (const [k, t] of Object.entries(memory.sent)) if (now - t > 7 * 24 * 3600 * 1000) delete memory.sent[k];\n\nconst picked = [];\nfor (const item of $input.all()) {\n  for (const t of item.json.trending_searches || []) {\n    if (picked.length >= Number(s.maxTrends || 3)) break;\n    const key = `${s.country}:${t.term}`;\n    if (memory.sent[key]) continue;\n    const text = [t.term, ...(t.related_terms || [])].join(' ').toLowerCase();\n    const hits = watch.filter((w) => matches(text, w));\n    if (watch.length && !hits.length) continue;\n    memory.sent[key] = now;\n    picked.push({ json: {\n      term: t.term,\n      rank: t.rank,\n      volume: t.trend_volume || t.trend_volume_formatted || '?',\n      related: (t.related_terms || []).filter((r) => r !== t.term).slice(0, 5),\n      matches: hits,\n    } });\n  }\n}\nreturn picked; // nothing new: the workflow stops here, no message\n"
+      },
+      "id": "513192c5-31e8-497a-a0a9-5ec38109effe",
+      "name": "Pick trends to explain",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/data_xplorer~google-news-scraper-fast/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ keywords: [$json.term], timeframe: \"1d\", region_language: $('Settings').first().json.newsRegion, maxArticles: 6, decodeUrls: true, extractDescriptions: true, extractImages: false, extractFullText: false }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "8bdda4da-b127-4b67-b33d-40e753cb2c8c",
+      "name": "Get news about each trend (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        60
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One prompt per trend, with the news articles found for it.\nconst s = $('Settings').first().json;\nconst trends = $('Pick trends to explain').all().map((i) => i.json);\nconst articles = $input.all().map((i) => i.json).filter((a) => a && a.title && a.metadata);\n\nreturn trends.map((t) => {\n  const mine = articles.filter((a) => a.metadata.keyword === t.term)\n    .sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || ''))) // newest first\n    .slice(0, 6);\n  const blocks = mine.map((a, i) => `[${i + 1}] ${a.title}\\nSource: ${a.source || '?'} | ${a.publishedAt || ''}\\n${(a.description || '').slice(0, 400)}`);\n  return { json: {\n    term: t.term,\n    volume: t.volume,\n    rank: t.rank,\n    links: mine.slice(0, 3).map((a) => `${a.source || 'Link'}: ${a.url}`),\n    prompt: `\"${t.term}\" is trending on Google in ${s.country} right now (${t.volume} searches). `\n      + `Related searches: ${t.related.join(', ') || 'none'}.\\n`\n      + (blocks.length\n        ? `Here are news articles from the last 24 hours about it:\\n\\n${blocks.join('\\n\\n')}\\n\\n`\n        : `No news article was found about it in the last 24 hours.\\n\\n`)\n      + `In ${s.language}, explain in two short sentences why people are searching for it today. `\n      + `Only use the facts above. If they do not explain it, say that the reason is not clear yet. Plain text, no markdown.`,\n  } };\n});\n"
+      },
+      "id": "13ce75ea-1451-4da3-9cd2-6bfe0dd58b49",
+      "name": "Build one prompt per trend",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}"
+      },
+      "id": "fba463a3-f35e-4529-b2e5-c5e0c3a6af72",
+      "name": "Explain the trend",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "id": "eea09e0d-3928-4feb-a1a5-044806fe16bd",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Telegram message: the trend, the explanation and up to 3 sources.\nconst t = $('Build one prompt per trend').item.json;\nconst lines = [\n  `📈 \"${t.term}\" is trending on Google (${$('Settings').first().json.country}, ${t.volume} searches, rank ${t.rank})`,\n  '',\n  String($json.text || '').trim(),\n];\nif (t.links.length) lines.push('', ...t.links);\nreturn { json: { text: lines.join('\\n').slice(0, 4000) } };\n"
+      },
+      "id": "5604757f-a3a2-4eb0-916d-62a2392fdb81",
+      "name": "Format the message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "df376b35-6547-40e3-931d-af7605e656fe",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        60
+      ],
+      "webhookId": "cffc9458-ab0f-4dce-b833-871d44534cdf"
+    }
+  ],
+  "connections": {
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Get trending searches (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get trending searches (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Pick trends to explain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick trends to explain": {
+      "main": [
+        [
+          {
+            "node": "Get news about each trend (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get news about each trend (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Build one prompt per trend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build one prompt per trend": {
+      "main": [
+        [
+          {
+            "node": "Explain the trend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain the trend": {
+      "main": [
+        [
+          {
+            "node": "Format the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format the message": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explain the trend",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

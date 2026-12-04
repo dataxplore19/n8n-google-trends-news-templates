@@ -10,6 +10,7 @@ The data comes from two Apify Actors: [Google Trends Scraper](https://apify.com/
 
 | Workflow | What it does | File |
 | --- | --- | --- |
+| Trends explained by AI | Every hour, picks the new Google trending searches (all, or those matching your watch words), gets the day's Google News articles about each one, has an AI model explain in two sentences why people search for it, and sends it to Telegram with the sources. | [`google-trends-explained-telegram.json`](workflows/google-trends-explained-telegram.json) |
 | Google Trends alert | Every hour, checks Google's trending searches in a country and sends a Telegram message when one matches your watch words. Each term is sent once. | [`google-trends-alert-telegram.json`](workflows/google-trends-alert-telegram.json) |
 | Google News monitoring | Every hour, searches Google News for your keywords (brand, competitors, topics) and sends each new article to Telegram. Each article is sent once. | [`google-news-monitoring-telegram.json`](workflows/google-news-monitoring-telegram.json) |
 | Daily AI news digest | Every morning, gets the last 24 hours of Google News for your keywords with the full article text, has an OpenAI model write a short digest, and sends it to Telegram. | [`google-news-ai-digest-telegram.json`](workflows/google-news-ai-digest-telegram.json) |
@@ -23,6 +24,14 @@ The data comes from two Apify Actors: [Google Trends Scraper](https://apify.com/
 5. **Parameters**: edit the parameters node (keywords, country, watch words), run the workflow once with **Test workflow**, then **Activate** it.
 
 ## Settings of each workflow
+
+**Trends explained by AI**
+
+- `country`: country code of the trending searches (`US`, `GB`, `FR`, `DE`...)
+- `watchWords`: comma-separated words; leave empty to explain the top new trends
+- `maxTrends`: trends explained per run (3 by default)
+- `newsRegion`: country and language of the news search, such as `US:en`
+- `language`: language of the explanation
 
 **Google Trends alert**
 
